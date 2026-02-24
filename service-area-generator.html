@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Area Page Generator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; padding: 20px; }
+        
+        h1 { color: #e94560; margin-bottom: 10px; }
+        .subtitle { color: #888; margin-bottom: 30px; }
+        
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 1400px; margin: 0 auto; }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+        
+        .panel { background: #16213e; padding: 25px; border-radius: 12px; }
+        .panel h2 { color: #fff; font-size: 18px; margin-bottom: 20px; border-bottom: 1px solid #0f3460; padding-bottom: 10px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; color: #aaa; font-size: 13px; margin-bottom: 8px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid #0f3460; border-radius: 8px; font-size: 14px; background: #1a1a2e; color: #fff; }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .tag-input { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag-input input { flex: 1; min-width: 120px; }
+        .tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #0f3460; border-radius: 20px; font-size: 13px; }
+        .tag button { background: none; border: none; color: #e94560; cursor: pointer; font-size: 16px; }
+        
+        button.generate-btn { width: 100%; padding: 16px; background: #e94560; border: none; border-radius: 8px; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        button.generate-btn:hover { background: #ff6b6b; }
+        
+        .output-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .output-tab { padding: 8px 16px; background: #0f3460; border: none; border-radius: 6px; color: #aaa; cursor: pointer; }
+        .output-tab.active { background: #e94560; color: #fff; }
+        
+        .output-area { background: #0f3460; padding: 20px; border-radius: 8px; min-height: 400px; }
+        .output-area h3 { color: #e94560; margin-bottom: 15px; }
+        
+        pre { white-space: pre-wrap; word-wrap: break-word; font-size: 13px; line-height: 1.6; color: #ccc; }
+        
+        .preview-frame { width: 100%; height: 500px; border: none; border-radius: 8px; background: #fff; }
+        
+        .copy-btn { float: right; padding: 6px 14px; background: #e94560; border: none; border-radius: 6px; color: #fff; cursor: pointer; font-size: 12px; }
+        
+        .generated-list { display: flex; flex-direction: column; gap: 10px; }
+        .generated-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #0f3460; border-radius: 8px; }
+        .generated-item span { color: #aaa; font-size: 14px; }
+        .generated-item strong { color: #fff; }
+        
+        .tips { background: #0f3460; padding: 15px; border-radius: 8px; margin-top: 20px; }
+        .tips h4 { color: #ffc107; margin-bottom: 10px; font-size: 14px; }
+        .tips ul { color: #aaa; font-size: 13px; padding-left: 20px; }
+        .tips li { margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🗺️ Service Area Page Generator</h1>
+    <p class="subtitle">Create SEO-optimized location pages for local SEO</p>
+    
+    <div class="container">
+        <div class="panel">
+            <h2>📝 Business Information</h2>
+            
+            <div class="form-group">
+                <label>Business Name</label>
+                <input type="text" id="businessName" placeholder="e.g., Apex Plumbing Services" value="Apex Plumbing">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Primary Service</label>
+                    <input type="text" id="primaryService" placeholder="e.g., plumbing" value="plumbing">
+                </div>
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <input type="text" id="serviceType" placeholder="e.g., residential plumber" value="residential plumber">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Service Areas (cities/neighborhoods)</label>
+                <div class="tag-input" id="areaInput">
+                    <input type="text" id="newArea" placeholder="Type city and press Enter" onkeypress="addArea(event)">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Local Landmarks (for natural content)</label>
+                <div class="tag-input" id="landmarkInput">
+                    <input type="text" id="newLandmark" placeholder="Type landmark and press Enter" onkeypress="addLandmark(event)">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Unique Selling Points (comma-separated)</label>
+                <input type="text" id="usps" placeholder="e.g., 24/7 emergency, licensed, affordable" value="24/7 emergency service, licensed & insured, same-day appointments">
+            </div>
+            
+            <div class="form-group">
+                <label>Target Keyword</label>
+                <input type="text" id="keyword" placeholder="e.g., plumber in Austin TX" value="plumber in Austin TX">
+            </div>
+            
+            <button class="generate-btn" onclick="generatePages()">⚡ Generate Service Area Pages</button>
+        </div>
+        
+        <div class="panel">
+            <h2>📄 Generated Output</h2>
+            
+            <div class="output-tabs">
+                <button class="output-tab active" onclick="showOutput('copy')">📋 Copy Text</button>
+                <button class="output-tab" onclick="showOutput('html')">🏗️ HTML</button>
+                <button class="output-tab" onclick="showOutput('preview')">👁️ Preview</button>
+            </div>
+            
+            <div class="output-area" id="outputArea">
+                <p style="color: #888; text-align: center; padding: 100px 0;">
+                    Fill in your business info and click "Generate" to create service area pages
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tips">
+        <h4>💡 Pro Tips for Service Area Pages</h4>
+        <ul>
+            <li><strong>Be specific:</strong> Use neighborhood names, not just cities</li>
+            <li><strong>Add local flavor:</strong> Reference landmarks, events, or local institutions</li>
+            <li><strong>Mention service areas naturally:</strong> Don't just list cities — write about serving them</li>
+            <li><strong>Include CTA:</strong> Always have a clear call-to-action for that location</li>
+            <li><strong>Use schema:</strong> Add LocalBusiness schema markup for each page</li>
+        </ul>
+    </div>
+
+    <script>
+        let areas = ['Austin', 'Round Rock', 'Cedar Park', 'Pflugerville'];
+        let landmarks = ['Lake Austin', 'The Domain', 'Mt. Bonnell', 'Downtown Austin'];
+        
+        function renderTags() {
+            document.getElementById('areaInput').innerHTML = areas.map(a => 
+                `<span class="tag">${a} <button onclick="removeArea('${a}')">×</button></span>`
+            ).join('') + '<input type="text" id="newArea" placeholder="Type city and press Enter" onkeypress="addArea(event)">';
+            
+            document.getElementById('landmarkInput').innerHTML = landmarks.map(l => 
+                `<span class="tag">${l} <button onclick="removeLandmark('${l}')">×</button></span>`
+            ).join('') + '<input type="text" id="newLandmark" placeholder="Type landmark and press Enter" onkeypress="addLandmark(event)">';
+        }
+        
+        function addArea(e) {
+            if (e.key === 'Enter') {
+                const val = document.getElementById('newArea').value.trim();
+                if (val && !areas.includes(val)) {
+                    areas.push(val);
+                    renderTags();
+                }
+            }
+        }
+        
+        function removeArea(a) {
+            areas = areas.filter(x => x !== a);
+            renderTags();
+        }
+        
+        function addLandmark(e) {
+            if (e.key === 'Enter') {
+                const val = document.getElementById('newLandmark').value.trim();
+                if (val && !landmarks.includes(val)) {
+                    landmarks.push(val);
+                    renderTags();
+                }
+            }
+        }
+        
+        function removeLandmark(l) {
+            landmarks = landmarks.filter(x => x !== l);
+            renderTags();
+        }
+        
+        let currentOutput = 'copy';
+        
+        function showOutput(type) {
+            currentOutput = type;
+            document.querySelectorAll('.output-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            if (generatedContent) renderOutput();
+        }
+        
+        let generatedContent = null;
+        
+        function generatePages() {
+            const businessName = document.getElementById('businessName').value;
+            const primaryService = document.getElementById('primaryService').value;
+            const serviceType = document.getElementById('serviceType').value;
+            const usps = document.getElementById('usps').value.split(',').map(s => s.trim());
+            const keyword = document.getElementById('keyword').value;
+            
+            generatedContent = { businessName, primaryService, serviceType, areas, landmarks, usps, keyword };
+            renderOutput();
+        }
+        
+        function renderOutput() {
+            const { businessName, primaryService, serviceType, areas, landmarks, usps, keyword } = generatedContent;
+            const area = areas[0] || 'Your City';
+            const landmark1 = landmarks[0] || 'local area';
+            const landmark2 = landmarks[1] || landmarks[0] || 'neighborhood';
+            
+            const copyText = `
+
+${serviceType.charAt(0).toUpperCase() + serviceType.slice(1)} in ${area} - ${businessName}
+
+Looking for a trusted ${primaryService} company in ${area}? You've found us. At ${businessName}, we've been serving ${areas.join(', ')} and surrounding communities for years, providing fast, reliable ${primaryService} when you need it most.
+
+Why ${area} Residents Choose ${businessName}
+${usps.map(us => `• ${us.charAt(0).toUpperCase() + us.slice(1)}`).join('\n')}
+
+Local Expertise in ${area}
+We understand ${area} and the surrounding areas like ${landmarks.slice(0, 3).join(', ')}. Whether you're dealing with a leaky faucet near ${landmark1} or need emergency repairs anywhere in the ${area} area, our experienced team is just a phone call away.
+
+Our ${primaryService} Services in ${area}:
+• Emergency repairs
+• Installation & replacement
+• Routine maintenance
+• Inspections & diagnostics
+
+When you search for "${keyword}", you want a company that knows the local area. That's exactly what we provide — hometown service with professional results.
+
+📞 Call ${businessName} today for a free estimate in ${area}: [YOUR PHONE NUMBER]
+
+Areas We Serve: ${areas.join(', ')}
+            `.trim();
+            
+            const htmlCode = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${serviceType.charAt(0).toUpperCase() + serviceType.slice(1)} in ${area} | ${businessName}</title>
+    <meta name="description" content="Looking for ${primaryService} in ${area}? ${businessName} provides fast, reliable ${primaryService} services. Call for a free estimate!">
+    
+    <!-- LocalBusiness Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "${businessName}",
+        "areaServed": ${JSON.stringify(areas)},
+        "serviceType": "${primaryService}"
+    }
+    </` + `script>
+</head>
+<body>
+    <h1>${serviceType.charAt(0).toUpperCase() + serviceType.slice(1)} in ${area} - ${businessName}</h1>
+    <p>Looking for a trusted ${primaryService} company in ${area}? You've found us.</p>
+    
+    <h2>Why ${area} Residents Choose ${businessName}</h2>
+    <ul>
+        ${usps.map(us => `<li>${us}</li>`).join('')}
+    </ul>
+    
+    <h2>Local Expertise in ${area}</h2>
+    <p>We understand ${area} and the surrounding areas like ${landmarks.slice(0, 3).join(', ')}.</p>
+    
+    <h2>Our ${primaryService} Services in ${area}</h2>
+    <ul>
+        <li>Emergency repairs</li>
+        <li>Installation & replacement</li>
+        <li>Routine maintenance</li>
+        <li>Inspections & diagnostics</li>
+    </ul>
+    
+    <h2>Areas We Serve</h2>
+    <p>${areas.join(', ')}</p>
+    
+    <a href="tel:[YOUR PHONE]">Call ${businessName} today for a free estimate!</a>
+</body>
+</html>`;
+            
+            const outputArea = document.getElementById('outputArea');
+            
+            if (currentOutput === 'copy') {
+                outputArea.innerHTML = `<button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.querySelector('pre').innerText)">📋 Copy</button><h3>📝 Generated Copy for ${area}</h3><pre>${copyText}</pre>`;
+            } else if (currentOutput === 'html') {
+                outputArea.innerHTML = `<button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.querySelector('pre').innerText)">📋 Copy</button><h3>🏗️ HTML Output</h3><pre>${htmlCode}</pre>`;
+            } else if (currentOutput === 'preview') {
+                outputArea.innerHTML = `<h3>👁️ Preview: ${area}</h3><iframe class="preview-frame" srcdoc="${htmlCode.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}"></iframe>`;
+            }
+        }
+        
+        // Initialize with demo tags
+        renderTags();
+    </script>
+</body>
+</html>
